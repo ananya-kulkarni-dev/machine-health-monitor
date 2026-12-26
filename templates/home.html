@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Machine Health Monitor</title>
+<link rel="stylesheet" href="/static/style.css">
+<h1>Machine Health Monitor</h1>
+<main>
+{% for name, temp, vib, answer in rows %}
+  <div class="{{ answer }}"><b>{{ name }}</b><br>{{ "%.0f"|format(temp) }} °C, {{ "%.1f"|format(vib) }} mm/s<br>{{ answer }}</div>
+{% endfor %}
+</main>
+<nav><p><a href="/repairs">Alarms and repairs</a></p></nav>
+</html>

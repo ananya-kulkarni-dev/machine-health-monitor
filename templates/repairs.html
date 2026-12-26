@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Machine Health Monitor</title>
+<link rel="stylesheet" href="/static/style.css">
+<h1>Alarms and repairs</h1>
+<h2>Alarms</h2>
+<ul>
+{% for name, time, answer in alarms %}
+  <li>{{ time[-5:] }} {{ name }}: {{ answer }}</li>
+{% else %}
+  <li>No alarms</li>
+{% endfor %}
+</ul>
+<h2>Repairs</h2>
+<ul>
+{% for number, time, machine, work in repairs %}
+  <li>{{ time }} {{ machine }}: {{ work }}</li>
+{% else %}
+  <li>No repairs</li>
+{% endfor %}
+</ul>
+<form method="post">
+  <input type="hidden" name="number" value="{{ number }}">
+  <input name="machine" placeholder="Machine">
+  <input name="work" placeholder="What did you do?">
+  <button>Save</button>
+</form>
+<nav><p><a href="/">All machines</a></p></nav>
+</html>
