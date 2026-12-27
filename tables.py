@@ -1,3 +1,5 @@
+import os
+import psycopg
 import requests
 
 API = "https://trainings.boltiot.com/api/factory"
@@ -20,5 +22,10 @@ def make_tables(db):
         number TEXT PRIMARY KEY, time TEXT, machine TEXT, work TEXT)""")
     for r in requests.get(API + "/latest").json()["readings"]:
         row = (r["name"], r["temp"], r["vib"], check(r["temp"], r["vib"]))
-        db.execute("INSERT INTO last VALUES (?, ?, ?, ?)", row)
+        db.execute("INSERT INTO last VALUES (%s, %s, %s, %s)", row)
     db.commit()
+
+
+if __name__ == "__main__":
+    make_tables(psycopg.connect(os.environ["DATABASE_URL"]))
+    print("The tables are ready")

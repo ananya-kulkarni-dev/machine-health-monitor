@@ -1,17 +1,17 @@
 from flask import Flask, redirect, render_template, request
 from datetime import datetime
 import os
-import sqlite3
 import uuid
+import psycopg
 import requests
-from tables import API, check, make_tables
+from tables import API, check
 
 KEY = os.environ["AI_KEY"]
 app = Flask(__name__)
 
 
 def connect():
-    return sqlite3.connect("factory.db")
+    return psycopg.connect(os.environ["DATABASE_URL"])
 
 
 def collect(db):
@@ -21,10 +21,12 @@ def collect(db):
         answer = check(r["temp"], r["vib"])
         if answer != "OK" and answer != before[r["name"]]:
             db.execute(
-                "INSERT OR IGNORE INTO alarms VALUES (?, ?, ?)",
+                "INSERT INTO alarms VALUES (%s, %s, %s) "
+                "ON CONFLICT DO NOTHING",
                 (r["name"], r["time"], answer))
         db.execute(
-            "UPDATE last SET temp = ?, vib = ?, answer = ? WHERE name = ?",
+            "UPDATE last SET temp = %s, vib = %s, answer = %s "
+            "WHERE name = %s",
             (r["temp"], r["vib"], answer, r["name"]))
     db.commit()
 
@@ -44,7 +46,8 @@ def repairs():
     db = connect()
     if request.method == "POST":
         db.execute(
-            "INSERT OR IGNORE INTO repairs VALUES (?, ?, ?, ?)",
+            "INSERT INTO repairs VALUES (%s, %s, %s, %s) "
+            "ON CONFLICT DO NOTHING",
             (request.form["number"], datetime.now().strftime("%H:%M"),
              request.form["machine"], request.form["work"]))
         db.commit()
@@ -55,8 +58,6 @@ def repairs():
                            number=uuid.uuid4())
 
 
-if not os.path.exists("factory.db"):
-    make_tables(connect())
 
 if __name__ == "__main__":
     app.run(port=5000)
